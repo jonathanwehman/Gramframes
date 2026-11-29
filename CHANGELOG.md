@@ -1,5 +1,9 @@
 # Gram Frames changelog
 
+## 2.3.2
+- **Fix: Blessing of Protection and the other saves now show on the frame.** The gold box was stacking upward from the middle of the frame, so it drew behind the frame above. It now sits on the right side, middle, like the test mode picture.
+- `/gf auras` now also lists the buffs on your target (or you) and flags any save Gram Frames doesn't know the spell ID for.
+
 ## 2.3.1
 - **Weakened Soul / Forbearance fix.** In dungeon and raid fights the game hides most debuffs on players from addons. Gram Frames now also asks the game for the ones it does allow mid-fight: debuffs **you** put on someone (your own Weakened Soul or Forbearance) and debuffs the game flags as important (Forbearance for paladins). Someone else's Weakened Soul still shows whenever the game lets addons see it.
 - New `/gf auras` command: prints what the game is letting Gram Frames see for these two debuffs.

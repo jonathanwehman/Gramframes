@@ -1490,7 +1490,7 @@ end
 
 local function KeyBox(b, key, filter, ids, kind, anchor, x, y, relPoint, size)
     return NewBox(b, { { key = key, filter = filter, max = 3, size = size, kind = kind,
-        candidateFilters = { includeSpellIDs = ids } } }, anchor, x, y, "Left", "Up", relPoint)
+        candidateFilters = { includeSpellIDs = ids } } }, anchor, x, y, "Left", "Down", relPoint)
 end
 
 function GT.UpdateKeyAuras(b)
@@ -1597,6 +1597,24 @@ function GT.AuraReport()
         return tostring(v)
     end
     GT.Print(("Forbearance: %s  |  Weakened Soul: %s  |  native: %s"):format(lvl(25771), lvl(6788), tostring(NativeAvailable())))
+    -- list the buffs on your target (or you) so we can see the spell IDs this realm uses
+    local u = UnitExists("target") and "target" or "player"
+    if not (C_UnitAuras and C_UnitAuras.GetAuraSlots and C_UnitAuras.GetAuraDataBySlot) then return end
+    local res = { pcall(C_UnitAuras.GetAuraSlots, u, "HELPFUL", 40) }
+    if not res[1] then GT.Print("can't read buffs right now (try out of combat)") return end
+    local found = 0
+    for i = 3, #res do
+        local ok, a = pcall(C_UnitAuras.GetAuraDataBySlot, u, res[i])
+        if ok and a then
+            local id, n = a.spellId, a.name
+            if Readable(id) and Readable(n) then
+                found = found + 1
+                local tag = (KEY_BUFF_IDS[id] and "  |cffffd133<- shown|r") or ((KEY_BUFF_NAMES[n] and "  |cffff4040<- MISSING ID|r") or "")
+                GT.Print(("%s: %s (%d)%s"):format(UnitName(u) or u, n, id, tag))
+            end
+        end
+    end
+    if found == 0 then GT.Print("no readable buffs on " .. (UnitName(u) or u) .. " (try out of combat)") end
 end
 
 -- Range fade. UnitInRange can return secret booleans in restricted areas;
