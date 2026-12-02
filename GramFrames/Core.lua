@@ -3,7 +3,7 @@
 local ADDON, GT = ...
 _G.GramFrames = GT
 
-GT.version = "2.3.2"
+GT.version = "2.3.3"
 GT.media = "Interface\\AddOns\\" .. ADDON .. "\\Media\\"
 GT.FLAT = "Interface\\Buttons\\WHITE8X8"
 GT.FONT = "Fonts\\ARIALN.TTF" -- fallback; the chosen font comes from GT.GetFont()
@@ -648,8 +648,7 @@ end
 -- Slash commands
 -------------------------------------------------------------------------------
 SLASH_GRAMFRAMES1 = "/gf"
-SLASH_GRAMFRAMES2 = "/gt"
-SLASH_GRAMFRAMES3 = "/gramframes"
+SLASH_GRAMFRAMES2 = "/gramframes"  -- /gt now belongs to Gram Trinkets
 SlashCmdList.GRAMFRAMES = function(msg)
     msg = (msg or ""):lower():gsub("^%s+", ""):gsub("%s+$", "")
     if msg == "lock" or msg == "unlock" then

@@ -1,5 +1,8 @@
 # Gram Frames changelog
 
+## 2.3.3
+- `/gt` now opens **Gram Trinkets** (your new trinket bar). Gram Frames is still `/gf` (or `/gramframes`).
+
 ## 2.3.2
 - **Fix: Blessing of Protection and the other saves now show on the frame.** The gold box was stacking upward from the middle of the frame, so it drew behind the frame above. It now sits on the right side, middle, like the test mode picture.
 - `/gf auras` now also lists the buffs on your target (or you) and flags any save Gram Frames doesn't know the spell ID for.
