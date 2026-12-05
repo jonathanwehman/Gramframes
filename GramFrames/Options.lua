@@ -46,9 +46,10 @@ local function FrameSections(kind)
                 local src = GT.db.layouts[key]
                 for _, o in ipairs(sizes) do
                     if o[1] ~= key then
-                        local pos = GT.db.layouts[o[1]].pos
+                        local pos, set = GT.db.layouts[o[1]].pos, GT.db.layouts[o[1]].posSet
                         GT.db.layouts[o[1]] = GT.CopyDefaults(src, {})
                         GT.db.layouts[o[1]].pos = pos
+                        GT.db.layouts[o[1]].posSet = set
                     end
                 end
                 GT.Fire("SettingChanged", "layout", "copy")
@@ -60,11 +61,12 @@ local function FrameSections(kind)
         { title = "Position", rows = {
             { "info", "", kind == "party"
                 and "Party frames have their own spot, separate from raid. Turn on Test Mode on this tab, unlock, and drag the pink bar."
-                or "Each raid size has its own spot, separate from party. Turn on Test Mode on this tab, unlock, and drag the pink bar.",
+                or "Each raid size has its own spot, separate from party. A raid size you never moved uses the spot of one you did. Turn on Test Mode on this tab, unlock, and drag the pink bar.",
               full = true },
             { "button", "Reset Position", function(btn)
                 local L = GT.db.layouts[GT.db.general.editLayout]
                 L.pos = kind == "party" and { "CENTER", "UIParent", "CENTER", -480, -40 } or { "CENTER", "UIParent", "CENTER", -360, 60 }
+                L.posSet = true
                 GT.ConfigureAll()
                 if GT.testMode then GT.RefreshTestMode() end
                 btn.text:SetText("Reset!")

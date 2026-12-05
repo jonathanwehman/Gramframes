@@ -220,6 +220,29 @@ function GT.UpdateBars()
     GT.movers.tank:SetShown(show and GT.db.tank.enabled)
 end
 
+-- Raid sizes you've never moved borrow the spot of one you have moved, so a small
+-- raid (say 6 people, which uses the 10-man layout) shows up where your raid lives.
+local BORROW = {
+    raid10 = { "raid20", "raid40" },
+    raid20 = { "raid10", "raid40" },
+    raid40 = { "raid20", "raid10" },
+}
+local function Moved(L)
+    if not L or not L.pos then return false end
+    if L.posSet then return true end
+    local p = L.pos -- the out-of-the-box raid spot is CENTER -360, 60
+    return not (p[1] == "CENTER" and p[3] == "CENTER" and p[4] == -360 and p[5] == 60)
+end
+function GT.MainPos(key)
+    local layouts = GT.db.layouts
+    local L = layouts[key] or layouts.party
+    if key == "party" or Moved(L) then return L.pos end
+    for _, other in ipairs(BORROW[key] or {}) do
+        if Moved(layouts[other]) then return layouts[other].pos end
+    end
+    return L.pos
+end
+
 local currentLayout
 function GT.ConfigureAll()
     GT.RunOOC("configure", function()
@@ -243,8 +266,8 @@ local function CreateHeaders()
         -- party and every raid size keep their own spot. The bar moves whatever is on screen:
         -- your current layout, or (in Test Mode) the one you're editing.
         main = CreateMover("Raid", "Gram Frames",
-            function() return GT.db.layouts[GT.ViewKey()].pos end,
-            function(pos) GT.db.layouts[GT.ViewKey()].pos = pos end),
+            function() return GT.MainPos(GT.ViewKey()) end,
+            function(pos) local L = GT.db.layouts[GT.ViewKey()]; L.pos = pos; L.posSet = true end),
         tank = CreateMover("Tank", "Tank Panel",
             function() local T = GT.db.tank; return GT.ViewKey() == "party" and T.posParty or T.posRaid end,
             function(pos) local T = GT.db.tank; if GT.ViewKey() == "party" then T.posParty = pos else T.posRaid = pos end end),

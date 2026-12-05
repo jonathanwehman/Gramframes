@@ -1,5 +1,8 @@
 # Gram Frames changelog
 
+## 2.3.4
+- **Fix: small raids show up where your raid frames live.** A raid size you never moved (like a 6-person raid, which uses the 10-man layout) now uses the spot of a raid size you did move, instead of the default spot. Move it once and it keeps its own spot.
+
 ## 2.3.3
 - `/gt` now opens **Gram Trinkets** (your new trinket bar). Gram Frames is still `/gf` (or `/gramframes`).
 
