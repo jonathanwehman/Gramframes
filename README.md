@@ -92,6 +92,8 @@ Install BugSack, then send the error (screenshot is fine) to Jon or open an issu
 
 ## Thank you
 
+Inspired by **CowClassic** and his clean, minimal UI and addons (Cow's Toolkit, Cow's Summons). He's a huge inspiration for every Gram addon. Catch him on Twitch: [twitch.tv/cowclassic](https://www.twitch.tv/cowclassic)
+
 Big thanks to the authors of Cell, ElvUI, HealBot, EllesmereUI and every other frame addon that showed what great raid frames can be. Gram Frames is its own creation, made with a lot of respect for theirs.
 
 Made by Jon (Grahamaton).
