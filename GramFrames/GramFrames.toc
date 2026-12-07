@@ -2,7 +2,7 @@
 ## Title: |cffff4fa3Gram|r Frames
 ## Notes: Dark, clean raid & party frames for WoW Forever: click-casting with downranking, healer mana, tank tools. /gf
 ## Author: Jon (Grahamaton)
-## Version: 2.3.4
+## Version: 2.3.5
 ## SavedVariables: GramFramesDB
 ## IconTexture: Interface\AddOns\GramFrames\Media\icon
 ## AddonCompartmentFunc: GramFrames_OnAddonCompartmentClick
@@ -17,5 +17,6 @@ Buttons.xml
 Headers.lua
 HealerMana.lua
 Minimap.lua
+Credit.lua
 Options.lua
 Welcome.lua
