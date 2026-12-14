@@ -192,6 +192,11 @@ function GT.BuildVisuals(b, kind)
     b.raidIcon:SetSize(14, 14)
     b.raidIcon:SetTexture("Interface\\TargetingFrame\\UI-RaidTargetingIcons")
     b.raidIcon:Hide()
+    -- ready check: green check / red X / waiting, middle of the frame
+    b.ready = overlay:CreateTexture(nil, "OVERLAY", nil, 7)
+    b.ready:SetSize(22, 22)
+    b.ready:SetPoint("CENTER", b.health, "CENTER", 0, 0)
+    b.ready:Hide()
 
     b.frameBorder = CreateBorder(b, "BORDER", 1)
     b.frameBorder:SetColor(0, 0, 0, 1)
@@ -1720,6 +1725,59 @@ function GT.DebugFrames()
     if n == 0 then GT.Print("debug: no frames with a unit are showing") end
 end
 
+-------------------------------------------------------------------------------
+-- Ready checks: a check mark, a red X, or a "waiting" mark on each frame, the
+-- same way Blizzard's raid frames do it. Stays up a few seconds after it ends.
+-------------------------------------------------------------------------------
+local READY_TEX = {
+    ready = READY_CHECK_READY_TEXTURE or "Interface\\RaidFrame\\ReadyCheck-Ready",
+    notready = READY_CHECK_NOT_READY_TEXTURE or "Interface\\RaidFrame\\ReadyCheck-NotReady",
+    waiting = READY_CHECK_WAITING_TEXTURE or "Interface\\RaidFrame\\ReadyCheck-Waiting",
+}
+local readyActive, readyFinished = false, false
+
+function GT.UpdateReady(b)
+    if not b.ready then return end
+    local u = b.unit
+    if b.kind == "target" or not u or GT.Look().readyCheck == false or not (readyActive or readyFinished) then
+        b.ready:Hide(); return
+    end
+    local st = Str(Call(GetReadyCheckStatus, u))
+    if readyFinished and st == "waiting" then st = "notready" end -- never answered = not ready
+    local tex = st and READY_TEX[st]
+    if not tex then b.ready:Hide(); return end
+    local sz = math.max(14, math.min(28, math.floor((b.health:GetHeight() or 22) * 0.6)))
+    b.ready:SetSize(sz, sz)
+    b.ready:SetTexture(tex)
+    b.ready:Show()
+end
+
+local function AllReady()
+    for b in pairs(GT.buttons) do GT.UpdateReady(b) end
+end
+
+local readyEvents = CreateFrame("Frame")
+for _, e in ipairs({ "READY_CHECK", "READY_CHECK_CONFIRM", "READY_CHECK_FINISHED" }) do
+    pcall(readyEvents.RegisterEvent, readyEvents, e)
+end
+local readyToken = 0
+readyEvents:SetScript("OnEvent", function(_, event)
+    if event == "READY_CHECK" then
+        readyActive, readyFinished = true, false
+        readyToken = readyToken + 1
+    elseif event == "READY_CHECK_FINISHED" then
+        readyActive, readyFinished = false, true
+        readyToken = readyToken + 1
+        local mine = readyToken
+        C_Timer.After(8, function()
+            if readyToken ~= mine then return end
+            readyFinished = false
+            AllReady()
+        end)
+    end
+    AllReady()
+end)
+
 function GT.UpdateAll(b)
     if not b.unit then return end
     if b.kind == "target" then
@@ -1744,6 +1802,7 @@ function GT.UpdateAll(b)
     GT.UpdateBuffs(b)
     GT.UpdateKeyAuras(b)
     GT.UpdateLeader(b)
+    GT.UpdateReady(b)
     GT.UpdateRange(b)
 end
 

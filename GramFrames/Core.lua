@@ -3,7 +3,7 @@
 local ADDON, GT = ...
 _G.GramFrames = GT
 
-GT.version = "2.3.6"
+GT.version = "2.3.7"
 GT.media = "Interface\\AddOns\\" .. ADDON .. "\\Media\\"
 GT.FLAT = "Interface\\Buttons\\WHITE8X8"
 GT.FONT = "Fonts\\ARIALN.TTF" -- fallback; the chosen font comes from GT.GetFont()
@@ -252,6 +252,7 @@ local VIEW_DEFAULTS = {
         roleStyle = "ROUND",        -- ROUND = Blizzard's round role icons, TINY = small flat ones
         leaderIcon = true,
         raidIcon = true,
+        readyCheck = true,         -- check / X on frames during a ready check
         targetHighlight = true,
         healPrediction = true,      -- green piece on the bar for heals on the way
     },

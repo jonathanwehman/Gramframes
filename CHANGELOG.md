@@ -1,5 +1,8 @@
 # Gram Frames changelog
 
+## 2.3.7
+- **Ready checks.** When someone starts a ready check, each frame shows a green check (ready), a red X (not ready) or a waiting mark, right in the middle of the frame. It stays up for 8 seconds after the check ends, and anyone who never answered shows as not ready. Turn it off with **Ready Checks** in the frame's look settings.
+
 ## 2.3.6
 - **Raid debuffs show up.** Boss debuffs from the new raids (Barrow Deeps, Hyjal Summit, Onyxia) now get their own spot first, with a red border, so other debuffs can't push them off the frame.
 - **Poison fix.** Each dispel type gets its own spot and its own border color: green poison, purple curse, blue magic, brown disease. Before, they all shared two blue spots, so poison often lost out.

@@ -127,6 +127,7 @@ local function FrameSections(kind)
             { "toggle", "Hide DPS Icon", "layout.look.hideDPSIcon" },
             { "toggle", "Leader Icon", "layout.look.leaderIcon" },
             { "toggle", "Raid Markers", "layout.look.raidIcon" },
+            { "toggle", "Ready Checks", "layout.look.readyCheck" },
             { "toggle", "Highlight My Target", "layout.look.targetHighlight" }, -- color/thickness: General
             { "slider", "Raid Marker Size", "layout.look.raidIconSize", 10, 28, 1 },
             { "toggle", "Show Drinking", "layout.look.drinking" },
