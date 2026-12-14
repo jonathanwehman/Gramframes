@@ -1243,7 +1243,10 @@ local function MakeInit(kind)
         local border = button:CreateTexture(nil, "BACKGROUND")
         border:SetTexture(FLAT)
         border:SetAllPoints(button)
-        if kind == "dispel" then border:SetVertexColor(0.2, 0.6, 1, 1)
+        local tc = BAR_DISPEL_COLORS[kind]
+        if tc then border:SetVertexColor(tc[1], tc[2], tc[3], 1)          -- Poison / Curse / Magic / Disease
+        elseif kind == "boss" then border:SetVertexColor(1, 0.18, 0.12, 1) -- raid boss debuff
+        elseif kind == "dispel" then border:SetVertexColor(0.2, 0.6, 1, 1)
         elseif kind == "keybuff" then border:SetVertexColor(KEY_BUFF_COLOR[1], KEY_BUFF_COLOR[2], KEY_BUFF_COLOR[3], 1)
         elseif kind == "keydebuff" then border:SetVertexColor(KEY_DEBUFF_COLOR[1], KEY_DEBUFF_COLOR[2], KEY_DEBUFF_COLOR[3], 1)
         else border:SetVertexColor(0, 0, 0, 1) end
@@ -1301,20 +1304,40 @@ end
 local function NativeDebuffs(b, deb)
     if b.kind == "fake" or not NativeAvailable() then return false end
     for _, d in ipairs(b.debuffs) do d:Hide() end
-    local sig = table.concat({ tostring(deb.enabled), deb.size, deb.max, tostring(deb.dispelBorder) }, ":")
+    local sig = table.concat({ tostring(deb.enabled), deb.size, deb.max, tostring(deb.dispelBorder), tostring(deb.dispelMine) }, ":")
     if b.gfDebSig ~= sig then
         if b.gfDebBox then b.gfDebBox:Hide(); pcall(b.gfDebBox.SetUnit, b.gfDebBox, nil) end
         b.gfDebBox, b.gfDebSig = nil, sig
         if deb.enabled then
-            local groups
-            if deb.dispelBorder and deb.max > 1 then
-                local nd = math.min(2, deb.max - 1)
-                groups = {
-                    { key = "disp", filter = "HARMFUL|RAID_PLAYER_DISPELLABLE", max = nd, size = deb.size, kind = "dispel" },
-                    { key = "rest", filter = "HARMFUL|!RAID_PLAYER_DISPELLABLE", max = deb.max - nd, size = deb.size, kind = "debuff" },
-                }
+            -- The game sorts these for us, even in raid fights where addons can't read debuffs:
+            --  1. raid boss debuffs first (red border, can't get pushed out by junk)
+            --  2. one slot per dispel type, colored by type (green poison, purple curse,
+            --     blue magic, brown disease)
+            --  3. everything else
+            local size, max = deb.size, deb.max
+            local nBoss = math.min(2, max)
+            local groups = {
+                { key = "boss", filter = "HARMFUL", max = nBoss, size = size, kind = "boss",
+                  candidateFilters = { isBossAura = true } },
+            }
+            local mine = deb.dispelMine ~= false
+            if deb.dispelBorder then
+                for _, t in ipairs({ "Poison", "Curse", "Magic", "Disease" }) do
+                    groups[#groups + 1] = {
+                        key = "t" .. t, filter = mine and "HARMFUL|RAID_PLAYER_DISPELLABLE" or "HARMFUL",
+                        max = 1, size = size, kind = t,
+                        candidateFilters = { isBossAura = false, includeDispelTypes = { [t] = true } },
+                    }
+                end
+                local rest = { isBossAura = false }
+                local restFilter = "HARMFUL"
+                if mine then restFilter = "HARMFUL|!RAID_PLAYER_DISPELLABLE"
+                else rest.excludeDispelTypes = { Poison = true, Curse = true, Magic = true, Disease = true } end
+                groups[#groups + 1] = { key = "rest", filter = restFilter, max = math.max(1, max - 1), size = size,
+                    kind = "debuff", candidateFilters = rest }
             else
-                groups = { { key = "all", filter = "HARMFUL", max = deb.max, size = deb.size, kind = "debuff" } }
+                groups[#groups + 1] = { key = "rest", filter = "HARMFUL", max = math.max(1, max - 1), size = size,
+                    kind = "debuff", candidateFilters = { isBossAura = false } }
             end
             local ok, box = pcall(NewBox, b, groups, "BOTTOMLEFT", 2, 2, "Right", "Up")
             if not ok then nativeOK = false; return false end

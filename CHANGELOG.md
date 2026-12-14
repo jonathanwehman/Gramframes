@@ -1,5 +1,10 @@
 # Gram Frames changelog
 
+## 2.3.6
+- **Raid debuffs show up.** Boss debuffs from the new raids (Barrow Deeps, Hyjal Summit, Onyxia) now get their own spot first, with a red border, so other debuffs can't push them off the frame.
+- **Poison fix.** Each dispel type gets its own spot and its own border color: green poison, purple curse, blue magic, brown disease. Before, they all shared two blue spots, so poison often lost out.
+- The game sorts these itself, so they keep working mid-fight in raids where addons can't read debuffs.
+
 ## 2.3.5
 - Settings menu now credits **CowClassic** (influenced by his UI and addons). Click the line to get his Twitch link (twitch.tv/cowclassic) to copy.
 
