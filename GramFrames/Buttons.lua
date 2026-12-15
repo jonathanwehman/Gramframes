@@ -1242,13 +1242,20 @@ local KEY_BUFF_COLOR = { 1.00, 0.82, 0.20 }   -- gold box: a save / shield is on
 local KEY_DEBUFF_COLOR = { 0.90, 0.15, 0.15 }  -- red box: Forbearance / Weakened Soul
 GT.KEY_BUFF_COLOR, GT.KEY_DEBUFF_COLOR = KEY_BUFF_COLOR, KEY_DEBUFF_COLOR
 
-local function MakeInit(kind)
+local function MakeInit(kind, size)
     local body
     local function init(button)
         local ok, err = pcall(body, button)
         if not ok then GT.lastInitErr = tostring(err) end
     end
     body = function(button)
+        -- The game's aura buttons start at 0x0. Without a size every icon, border and
+        -- swipe we hang on them is drawn zero pixels big: that's why real play showed
+        -- nothing while test mode (our own icons) looked fine.
+        if size and not pcall(button.SetSize, button, size, size) then
+            GT.unsized = GT.unsized or {}
+            GT.unsized[button] = size -- the game blocks this mid-fight; finish after combat
+        end
         pcall(button.EnableMouse, button, false) -- clicks/mouseover belong to the unit frame
         local border = button:CreateTexture(nil, "BACKGROUND")
         border:SetTexture(FLAT)
@@ -1300,7 +1307,7 @@ local function NewBox(b, groups, anchor, x, y, gh, gv, relPoint)
         box:AddAuraGroup(g.key, g.filter, {
             maxFrameCount = g.max,
             candidateFilters = g.candidateFilters,
-            initializeFrame = MakeInit(g.kind),
+            initializeFrame = MakeInit(g.kind, g.size),
             layout = { elementWidth = g.size, elementHeight = g.size, elementSpacing = 1, lineSpacing = 1 },
         })
     end
@@ -1889,6 +1896,12 @@ GT.On("GROUP_ROSTER_UPDATE", function()
     RefreshBoxes()
 end)
 GT.On("PLAYER_ENTERING_WORLD", RefreshBoxes)
+GT.On("CombatEnd", function()
+    if not GT.unsized then return end
+    for button, size in pairs(GT.unsized) do
+        if pcall(button.SetSize, button, size, size) then GT.unsized[button] = nil end
+    end
+end)
 
 local ticker = CreateFrame("Frame")
 local elapsedRange, elapsedTarget, elapsedAway = 0, 0, 0
