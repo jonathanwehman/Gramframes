@@ -1243,7 +1243,12 @@ local KEY_DEBUFF_COLOR = { 0.90, 0.15, 0.15 }  -- red box: Forbearance / Weakene
 GT.KEY_BUFF_COLOR, GT.KEY_DEBUFF_COLOR = KEY_BUFF_COLOR, KEY_DEBUFF_COLOR
 
 local function MakeInit(kind)
-    return function(button)
+    local body
+    local function init(button)
+        local ok, err = pcall(body, button)
+        if not ok then GT.lastInitErr = tostring(err) end
+    end
+    body = function(button)
         pcall(button.EnableMouse, button, false) -- clicks/mouseover belong to the unit frame
         local border = button:CreateTexture(nil, "BACKGROUND")
         border:SetTexture(FLAT)
@@ -1278,6 +1283,7 @@ local function MakeInit(kind)
         button:SetDurationCooldown(cd)
         button:SetApplicationCount(count, {})
     end
+    return init
 end
 
 local function NewBox(b, groups, anchor, x, y, gh, gv, relPoint)
@@ -1306,8 +1312,10 @@ local function BindBox(box, unit)
     if not box:IsShown() then box:Show() end
     if box.gfUnit ~= unit then
         box.gfUnit = unit
-        pcall(box.SetUnit, box, unit)
-        pcall(box.UpdateAllAuras, box)
+        local ok, err = pcall(box.SetUnit, box, unit)
+        if not ok then box.gfErr = "SetUnit: " .. tostring(err) end
+        ok, err = pcall(box.UpdateAllAuras, box)
+        if not ok then box.gfErr = box.gfErr or ("UpdateAllAuras: " .. tostring(err)) end
     end
 end
 
@@ -1340,7 +1348,7 @@ local function NativeDebuffs(b, deb)
                 groups = { { key = "all", filter = "HARMFUL", max = max, size = size, kind = "debuff" } }
             end
             local ok, box = pcall(NewBox, b, groups, "BOTTOMLEFT", 2, 2, "Right", "Up")
-            if not ok then nativeOK = false; return false end
+            if not ok then GT.lastBoxErr = tostring(box); nativeOK = false; return false end
             b.gfDebBox = box
         end
     end
@@ -1636,14 +1644,31 @@ function GT.AuraReport()
         for b in pairs(GT.buttons) do
             if b.unit and b.kind ~= "fake" and UnitGUID(b.unit) == guid then
                 hit = true
-                local box = b.gfDebBox
-                GT.Print(("frame %s: debuffs %s, max %s | box %s, shown %s, unit %s, size %.0fx%.0f"):format(
-                    b.unit, deb.enabled and "on" or "OFF", tostring(deb.max), box and "yes" or "NO",
-                    box and tostring(box:IsVisible()) or "-", box and tostring(box.gfUnit) or "-",
-                    box and box:GetWidth() or 0, box and box:GetHeight() or 0))
+                local function info(name, box)
+                    if not box then return name .. ": NO box" end
+                    local okS, sz = pcall(function() return ("%.0fx%.0f"):format(box:GetWidth(), box:GetHeight()) end)
+                    local icons = 0
+                    for _, c in ipairs({ box:GetChildren() }) do if c:IsShown() then icons = icons + 1 end end
+                    local okP, pos = pcall(function()
+                        local l, bt = box:GetLeft(), box:GetBottom()
+                        local fl, fb = b.health:GetLeft(), b.health:GetBottom()
+                        return ("%.0f,%.0f"):format(l - fl, bt - fb)
+                    end)
+                    return ("%s: shown %s, alpha %.2f, unit %s, size %s, at %s, icons %d%s"):format(name,
+                        tostring(box:IsVisible()), box:GetEffectiveAlpha(), tostring(box.gfUnit),
+                        okS and sz or "hidden", okP and pos or "?", icons,
+                        box.gfErr and ("  |cffff4040" .. box.gfErr .. "|r") or "")
+                end
+                GT.Print(("frame %s (%s): debuffs %s, max %s, frame %.0fx%.0f"):format(b.unit, tostring(b.kind),
+                    deb.enabled and "on" or "OFF", tostring(deb.max), b.health:GetWidth(), b.health:GetHeight()))
+                GT.Print(info("debuff box", b.gfDebBox))
+                GT.Print(info("buff box", b.gfBuffBox))
+                GT.Print(info("saves box", b.gfKeyBox))
             end
         end
         if not hit then GT.Print("no Gram frame found for " .. (UnitName(u) or u)) end
+        if GT.lastBoxErr then GT.Print("|cffff4040box error: " .. GT.lastBoxErr .. "|r") end
+        if GT.lastInitErr then GT.Print("|cffff4040icon error: " .. GT.lastInitErr .. "|r") end
     end
     -- list the buffs on your target (or you) so we can see the spell IDs this realm uses
     if not (C_UnitAuras and C_UnitAuras.GetAuraSlots and C_UnitAuras.GetAuraDataBySlot) then return end

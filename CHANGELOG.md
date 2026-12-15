@@ -1,5 +1,8 @@
 # Gram Frames changelog
 
+## 2.3.10
+- `/gf auras` now gives a full report on your own Gram frame: the debuff, buff and saves boxes (shown or not, where they sit, how many icons) and any error the game threw while building them. Used to track down debuffs not showing in real play.
+
 ## 2.3.9
 - When people swap spots in the raid (or you zone in), every frame asks the game to re-read its debuffs and buffs, so a frame never sits on the old person's (or nobody's) debuffs.
 - `/gf auras` now also checks debuffs: target someone with a debuff and it tells you how many the game hands Gram Frames, how many are removable, and whether that person's debuff box is up.
