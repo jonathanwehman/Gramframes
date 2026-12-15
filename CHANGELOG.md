@@ -1,5 +1,9 @@
 # Gram Frames changelog
 
+## 2.3.9
+- When people swap spots in the raid (or you zone in), every frame asks the game to re-read its debuffs and buffs, so a frame never sits on the old person's (or nobody's) debuffs.
+- `/gf auras` now also checks debuffs: target someone with a debuff and it tells you how many the game hands Gram Frames, how many are removable, and whether that person's debuff box is up.
+
 ## 2.3.8
 - **Fix: dispellable debuffs show again.** 2.3.6's new sorting asked the game for details WoW Forever doesn't fill in, so debuffs got dropped. Debuffs are back to the 2.3.5 setup: the ones you can remove come first.
 - Those dispellable debuffs now get a border the game colors by type: green poison, purple curse, blue magic, brown disease.

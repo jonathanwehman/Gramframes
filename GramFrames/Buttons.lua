@@ -1620,8 +1620,32 @@ function GT.AuraReport()
         return tostring(v)
     end
     GT.Print(("Forbearance: %s  |  Weakened Soul: %s  |  native: %s"):format(lvl(25771), lvl(6788), tostring(NativeAvailable())))
-    -- list the buffs on your target (or you) so we can see the spell IDs this realm uses
     local u = UnitExists("target") and "target" or "player"
+    -- debuffs: what the game hands us, and what the frame's debuff box is doing
+    if C_UnitAuras and C_UnitAuras.GetAuraSlots then
+        local function count(f)
+            local r = { pcall(C_UnitAuras.GetAuraSlots, u, f, 40) }
+            if not r[1] then return "blocked" end
+            return tostring(math.max(0, #r - 2))
+        end
+        GT.Print(("%s debuffs: all %s | you/raid can remove %s | the rest %s"):format(UnitName(u) or u,
+            count("HARMFUL"), count("HARMFUL|RAID_PLAYER_DISPELLABLE"), count("HARMFUL|!RAID_PLAYER_DISPELLABLE")))
+        local deb = GT.Debuffs()
+        local guid = UnitGUID(u)
+        local hit
+        for b in pairs(GT.buttons) do
+            if b.unit and b.kind ~= "fake" and UnitGUID(b.unit) == guid then
+                hit = true
+                local box = b.gfDebBox
+                GT.Print(("frame %s: debuffs %s, max %s | box %s, shown %s, unit %s, size %.0fx%.0f"):format(
+                    b.unit, deb.enabled and "on" or "OFF", tostring(deb.max), box and "yes" or "NO",
+                    box and tostring(box:IsVisible()) or "-", box and tostring(box.gfUnit) or "-",
+                    box and box:GetWidth() or 0, box and box:GetHeight() or 0))
+            end
+        end
+        if not hit then GT.Print("no Gram frame found for " .. (UnitName(u) or u)) end
+    end
+    -- list the buffs on your target (or you) so we can see the spell IDs this realm uses
     if not (C_UnitAuras and C_UnitAuras.GetAuraSlots and C_UnitAuras.GetAuraDataBySlot) then return end
     local res = { pcall(C_UnitAuras.GetAuraSlots, u, "HELPFUL", 40) }
     if not res[1] then GT.Print("can't read buffs right now (try out of combat)") return end
@@ -1822,9 +1846,21 @@ end)
 GT.On("PLAYER_ROLES_ASSIGNED", function()
     GT.ForEachButton(GT.UpdateAll)
 end)
+-- when people move around the raid, the same frame can get a new person while its
+-- unit name (raid5...) stays the same; make the game re-read everyone's auras
+local function RefreshBoxes()
+    for b in pairs(GT.buttons) do
+        for _, k in ipairs({ "gfDebBox", "gfBuffBox", "gfKeyBox", "gfKeyDebBox" }) do
+            local box = b[k]
+            if box and box.gfUnit then pcall(box.UpdateAllAuras, box) end
+        end
+    end
+end
 GT.On("GROUP_ROSTER_UPDATE", function()
     GT.ForEachButton(GT.UpdateAll)
+    RefreshBoxes()
 end)
+GT.On("PLAYER_ENTERING_WORLD", RefreshBoxes)
 
 local ticker = CreateFrame("Frame")
 local elapsedRange, elapsedTarget, elapsedAway = 0, 0, 0
