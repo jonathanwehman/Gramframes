@@ -1,5 +1,8 @@
 # Gram Frames changelog
 
+## 2.3.11
+- `/gf auras` report can't stop halfway anymore: every box line prints, even when the game blocks part of the check.
+
 ## 2.3.10
 - `/gf auras` now gives a full report on your own Gram frame: the debuff, buff and saves boxes (shown or not, where they sit, how many icons) and any error the game threw while building them. Used to track down debuffs not showing in real play.
 

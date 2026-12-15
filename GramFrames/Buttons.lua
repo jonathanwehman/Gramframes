@@ -1644,26 +1644,29 @@ function GT.AuraReport()
         for b in pairs(GT.buttons) do
             if b.unit and b.kind ~= "fake" and UnitGUID(b.unit) == guid then
                 hit = true
+                local function try(f, ...)
+                    local ok, v = pcall(f, ...)
+                    if ok then return tostring(v) end
+                    return "ERR(" .. tostring(v):gsub("^.-:%d+: ", ""):sub(1, 60) .. ")"
+                end
                 local function info(name, box)
                     if not box then return name .. ": NO box" end
-                    local okS, sz = pcall(function() return ("%.0fx%.0f"):format(box:GetWidth(), box:GetHeight()) end)
-                    local icons = 0
-                    for _, c in ipairs({ box:GetChildren() }) do if c:IsShown() then icons = icons + 1 end end
-                    local okP, pos = pcall(function()
-                        local l, bt = box:GetLeft(), box:GetBottom()
-                        local fl, fb = b.health:GetLeft(), b.health:GetBottom()
-                        return ("%.0f,%.0f"):format(l - fl, bt - fb)
+                    local kids = try(function() return select("#", box:GetChildren()) end)
+                    local pos = try(function()
+                        return ("%.0f,%.0f"):format(box:GetLeft() - b.health:GetLeft(), box:GetBottom() - b.health:GetBottom())
                     end)
-                    return ("%s: shown %s, alpha %.2f, unit %s, size %s, at %s, icons %d%s"):format(name,
-                        tostring(box:IsVisible()), box:GetEffectiveAlpha(), tostring(box.gfUnit),
-                        okS and sz or "hidden", okP and pos or "?", icons,
+                    local sz = try(function() return ("%.0fx%.0f"):format(box:GetWidth(), box:GetHeight()) end)
+                    return ("%s: shown %s, unit %s, size %s, at %s, buttons %s, level %s/%s%s"):format(name,
+                        try(box.IsVisible, box), tostring(box.gfUnit), sz, pos, kids,
+                        try(box.GetFrameLevel, box), try(b.health.GetFrameLevel, b.health),
                         box.gfErr and ("  |cffff4040" .. box.gfErr .. "|r") or "")
                 end
-                GT.Print(("frame %s (%s): debuffs %s, max %s, frame %.0fx%.0f"):format(b.unit, tostring(b.kind),
-                    deb.enabled and "on" or "OFF", tostring(deb.max), b.health:GetWidth(), b.health:GetHeight()))
-                GT.Print(info("debuff box", b.gfDebBox))
-                GT.Print(info("buff box", b.gfBuffBox))
-                GT.Print(info("saves box", b.gfKeyBox))
+                GT.Print(("frame %s (%s): debuffs %s, max %s"):format(b.unit, tostring(b.kind),
+                    deb.enabled and "on" or "OFF", tostring(deb.max)))
+                for _, pair in ipairs({ { "debuff box", "gfDebBox" }, { "buff box", "gfBuffBox" }, { "saves box", "gfKeyBox" } }) do
+                    local ok, line = pcall(info, pair[1], b[pair[2]])
+                    GT.Print(ok and line or (pair[1] .. ": report failed " .. tostring(line)))
+                end
             end
         end
         if not hit then GT.Print("no Gram frame found for " .. (UnitName(u) or u)) end
