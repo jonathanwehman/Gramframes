@@ -1,5 +1,9 @@
 # Gram Frames changelog
 
+## 2.3.8
+- **Fix: dispellable debuffs show again.** 2.3.6's new sorting asked the game for details WoW Forever doesn't fill in, so debuffs got dropped. Debuffs are back to the 2.3.5 setup: the ones you can remove come first.
+- Those dispellable debuffs now get a border the game colors by type: green poison, purple curse, blue magic, brown disease.
+
 ## 2.3.7
 - **Ready checks.** When someone starts a ready check, each frame shows a green check (ready), a red X (not ready) or a waiting mark, right in the middle of the frame. It stays up for 8 seconds after the check ends, and anyone who never answered shows as not ready. Turn it off with **Ready Checks** in the frame's look settings.
 
