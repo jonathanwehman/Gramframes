@@ -638,8 +638,6 @@ local function CreateWindow()
     close:SetScript("OnEnter", function(s) s.t:SetTextColor(1, 1, 1) end)
     close:SetScript("OnLeave", function(s) s.t:SetTextColor(C.muted[1], C.muted[2], C.muted[3]) end)
     close:SetScript("OnClick", function() win:Hide() end)
-    local cow = GT.CowCredit(header, title2, 11)
-    cow:SetPoint("RIGHT", close, "LEFT", -12, 0)
 
     local scale = UI.Slider(header, 0.7, 1.5, 0.05, function() return GT.db.general.uiScale end, function(v)
         GT.db.general.uiScale = v
@@ -652,6 +650,9 @@ local function CreateWindow()
     local scaleLabel = UI.Font(header, 12, C.muted)
     scaleLabel:SetPoint("RIGHT", scale, "LEFT", -10, 0)
     scaleLabel:SetText("Scale")
+    -- CowClassic credit sits left of the Scale control (it used to sit under it)
+    local cow = GT.CowCredit(header, title2, 11)
+    cow:SetPoint("RIGHT", scaleLabel, "LEFT", -18, 0)
 
     -- sidebar ---------------------------------------------------------------
     local side = CreateFrame("Frame", nil, win)

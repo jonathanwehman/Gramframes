@@ -1,5 +1,8 @@
 # Gram Frames changelog
 
+## 2.3.13
+- Settings window: the CowClassic credit no longer draws on top of the Scale slider; it sits to the left of it.
+
 ## 2.3.12
 - **Big fix: aura icons actually show in real play.** The game's icon buttons start out 0 pixels big, and Gram Frames never sized them, so every debuff, buff and save icon was drawn invisibly. Test mode uses Gram's own icons, which is why it always looked fine. Icons are now sized to your settings.
 - If the game blocks the sizing mid-fight (like a /reload in combat), it finishes as soon as combat ends.
